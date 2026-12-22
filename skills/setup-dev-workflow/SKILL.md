@@ -6,68 +6,66 @@ disable-model-invocation: true
 
 # Setup Dev Workflow
 
-Configure the target repository once so every subsequent session runs `dev-workflow` consistently. Finish every step in order; stop only to get user answers where a step asks for confirmation.
+Configure the target repository once so every subsequent session runs `dev-workflow` consistently. Explore first, skip sections already settled by exploration, and lead every remaining question with a recommended answer the user can accept with `yes`.
 
 ## Step 1: Check External Dependencies
 
-Run `scripts/check-deps.sh` from this skill's directory against the user's current environment.
+Run `scripts/check-deps.sh` from this skill's directory.
 
-- If all required **External Dependencies** report `[OK]`, proceed to Step 2.
-- If any dependency reports `[MISSING]`, read [`references/dependency-sources.md`](references/dependency-sources.md), list the missing skills and their install commands, and explicitly ask the user whether to install them now.
-  - If the user confirms installation, run the approved install command(s), then rerun `scripts/check-deps.sh` to verify.
-  - If the user declines or the environment is offline, record the missing skills and continue with **Graceful Degradation**.
+- If every skill reports `[OK]`, skip prompting and proceed to Step 2.
+- If any skill reports `[MISSING]`, read [`references/dependency-sources.md`](references/dependency-sources.md), list only the missing suites with their install commands, and ask the user whether to install them now (recommended: install missing required suites).
+  - On confirmation, run the approved install command(s) and rerun `scripts/check-deps.sh`.
+  - If declined or offline, record the missing skills and continue.
 
-Completion criterion: every required dependency is either verified `[OK]` or explicitly deferred by the user.
+Completion criterion: every required dependency is verified `[OK]` or explicitly deferred by the user.
 
-## Step 2: Inspect the Target Project
+## Step 2: Explore Target Project
 
-Inspect the target repository root before proposing edits:
+Inspect the repository root before asking or editing:
 
-1. Locate existing instruction files (`CLAUDE.md`, `AGENTS.md`).
-2. Check whether `docs/agents/`, `GLOSSARY.md`, and `docs/adr/` already exist.
-3. Detect frontend UI presence (`index.html`, `src/**/*.jsx`, `src/**/*.tsx`, `src/**/*.vue`, `src/**/*.svelte`, or frontend dependencies in `package.json`).
-4. Check for existing Impeccable artifacts (`PRODUCT.md`, `DESIGN.md`, `.impeccable/`).
+1. Check `CLAUDE.md`, `AGENTS.md`, and whether `## Workflow Rules` already exists.
+2. Check `docs/agents/`, `GLOSSARY.md`, and `docs/adr/`.
+3. Detect frontend UI presence (`index.html`, `src/**/*.{jsx,tsx,vue,svelte}`, or frontend dependencies in `package.json`).
+4. For frontend projects, check `PRODUCT.md`, `DESIGN.md`, and `.impeccable/`.
 
-Completion criterion: you know the exact target instruction file, whether Matt Pocock docs exist, and whether this is a frontend project.
+Completion criterion: the target instruction file, domain-doc state, and frontend status are known from real files.
 
 ## Step 3: Merge Standing Rules (Single Source of Truth)
 
-Choose the single instruction file:
+Select one instruction file: `CLAUDE.md` when it exists or neither file exists; `AGENTS.md` only when `AGENTS.md` exists without `CLAUDE.md`.
 
-- Update `CLAUDE.md` if `CLAUDE.md` exists or neither file exists.
-- Update `AGENTS.md` only when `AGENTS.md` exists and `CLAUDE.md` does not.
+Read [`references/workflow-rules-snippet.md`](references/workflow-rules-snippet.md) and merge its `## Workflow Rules` section idempotently:
 
-Read [`references/workflow-rules-snippet.md`](references/workflow-rules-snippet.md) and merge its `## Workflow Rules` section idempotently into that single file:
+- Replace only an existing `## Workflow Rules` section, or append it at the end while preserving all other sections untouched.
+- Set the `Frontend UI` line to `enabled` for frontend repos or `N/A` otherwise.
+- Keep `Git Push` manual unless existing project instructions explicitly authorize automatic pushes.
 
-- If `## Workflow Rules` already exists, replace only that section.
-- Otherwise append `## Workflow Rules` at the end, leaving every other section untouched.
-- Tailor the Frontend UI line: keep the `impeccable` bullet for frontend projects, or mark it N/A for pure CLI/backend repos.
-- Keep `git push` manual by default unless the project's existing instructions explicitly authorize automatic pushes.
+Completion criterion: the single instruction file holds the tight `## Workflow Rules` pointer with zero unrelated edits.
 
-Completion criterion: the single instruction file contains an up-to-date `## Workflow Rules` section with zero unrelated edits.
+## Step 4: Domain Docs and Issue Tracker
 
-## Step 4: Configure Domain Docs and Issue Tracker
+- Skip this step if `docs/agents/` is already configured.
+- Otherwise, when `setup-matt-pocock-skills` is installed, ask once whether to run it now (recommended: `yes`) and invoke it on confirmation.
+- When `setup-matt-pocock-skills` is missing, defer `GLOSSARY.md` and `docs/adr/` creation until the first term or ADR is needed.
 
-- If `docs/agents/` already exists, verify its files and leave existing project configuration intact.
-- If `docs/agents/` is absent and `setup-matt-pocock-skills` is installed, invoke `setup-matt-pocock-skills` to configure the issue tracker, triage labels, and domain doc layout (`GLOSSARY.md` + `docs/adr/`).
-- If `setup-matt-pocock-skills` is missing, offer to create minimal `GLOSSARY.md` and `docs/adr/` stubs only when the first term or ADR is needed.
+Completion criterion: issue tracker and domain doc conventions are configured or explicitly deferred.
 
-Completion criterion: issue tracker and domain doc conventions are configured or explicitly skipped.
+## Step 5: Frontend Design Checks (Frontend Projects Only)
 
-## Step 5: Configure Frontend Design Checks (Frontend Projects Only)
+Skip this step for non-frontend repositories or when `PRODUCT.md`, `DESIGN.md`, and `.impeccable/config.json` are already present.
 
-Skip this step for non-frontend repositories.
+- Ask in one round with recommended answers:
+  1. Initialize `PRODUCT.md` / `DESIGN.md` with `impeccable` now (recommended: `yes` when `impeccable` is installed).
+  2. Use manual per-change `impeccable detect --json --changed` (`impeccable hooks off`) or enable the harness hook (`impeccable hooks on`) (recommended: manual checks unless the harness supports per-edit hooks).
+- Apply hook changes exclusively through the `impeccable hooks` CLI.
 
-- If `impeccable` is installed and `PRODUCT.md` or `DESIGN.md` is missing, ask whether to run `/impeccable init` or document the existing design system now.
-- Ask the user whether they want Impeccable's automatic hook enabled (`impeccable hooks on`) or manual per-change checks (`impeccable hooks off`, running `impeccable detect --json --changed` after UI edits). Apply their choice through the `impeccable hooks` CLI only.
-
-Completion criterion: frontend design-check mode is chosen and applied, or skipped for non-UI repos.
+Completion criterion: frontend design-check mode is applied or skipped for non-UI repos.
 
 ## Step 6: Verify and Report
 
-Confirm all modified files exist and match the user's answers, then report in Traditional Chinese (keeping English technical and domain terms):
+Confirm all modified files match the user's choices, then report in Traditional Chinese (keeping English technical and domain terms):
 
 - Target instruction file updated (`CLAUDE.md` or `AGENTS.md`)
-- Dependency check result (`[OK]` count and any deferred `[MISSING]` skills)
-- Domain docs and frontend Impeccable status
-- Suggested next command (`/grill-with-docs` for planning or `/dev-workflow` for implementation)
+- Dependency check counts (`installed`, `missing_required`, `missing_optional`)
+- Skipped vs configured sections (domain docs, frontend Impeccable)
+- Next step (`/grill-with-docs` for planning or `/dev-workflow` for implementation)
