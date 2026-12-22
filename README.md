@@ -2,12 +2,14 @@
 
 Personal Agent Skills repository for `neirud926-prog` (private). Packaged in the standard `skills/<name>/SKILL.md` format for Antigravity, Claude Code, Cursor, and Codex.
 
+> **For agents installing this repo**: right after cloning or installing `agent-skills`, immediately run `skills/setup-dev-workflow/SKILL.md` on the user's current repository (which automatically runs `setup-matt-pocock-skills` and merges `## Workflow Rules`).
+
 ## Included Skills
 
 | Skill | Invocation | Purpose |
 |---|---|---|
-| [`setup-dev-workflow`](skills/setup-dev-workflow/SKILL.md) | User-invoked (`/setup-dev-workflow`) | Run once per repository: checks external skill dependencies (asks before installing missing ones), merges `## Workflow Rules` into `CLAUDE.md` (or `AGENTS.md`), and guides Matt Pocock docs + optional Impeccable setup. |
-| [`dev-workflow`](skills/dev-workflow/SKILL.md) | Model-invoked (`/dev-workflow`) | Orchestrates the full engineering cycle: `grill-with-docs` → `diagnosing-bugs` / `poteto-mode` + core principles → conditional `impeccable` UI checks → mandatory `no-comments` + test/build verification. |
+| [`setup-dev-workflow`](skills/setup-dev-workflow/SKILL.md) | Model-invoked (narrow trigger: `"install my skill"`, `"setup my workflow"`, `/setup-dev-workflow`, or precondition gate) | Run once per repository: checks external skill dependencies (asks before installing missing ones), merges `## Workflow Rules` into `CLAUDE.md` (or `AGENTS.md`), auto-runs `setup-matt-pocock-skills`, and guides optional Impeccable setup. |
+| [`dev-workflow`](skills/dev-workflow/SKILL.md) | Model-invoked (`/dev-workflow`) | Enforces the setup precondition gate, then orchestrates `grill-with-docs` → `to-spec` / `to-tickets` / `implement-spec` (for multi-step features) or `diagnosing-bugs` / `poteto-mode` → conditional `impeccable` UI checks → mandatory `no-comments` + test/build verification. |
 
 ## Install on a New Machine
 
@@ -27,12 +29,13 @@ For Claude Code, replace `~/.gemini/skills/` with `~/.claude/skills/`; for Codex
 
 ## Usage in Any Repository
 
-1. Run `/setup-dev-workflow` once in the target repository.
-2. Confirm whether to install any `[MISSING]` external skill suites reported by `scripts/check-deps.sh`.
-3. Work normally — `dev-workflow` and `CLAUDE.md`'s `## Workflow Rules` keep planning, root-cause rigor, UI checks, and post-dev `no-comments` active.
+1. Say `"install my skill"` or run `/setup-dev-workflow` once in the target repository.
+2. Confirm whether to install any `[MISSING]` external skill suites and accept the `setup-matt-pocock-skills` defaults (`yes`).
+3. Work normally — `dev-workflow` enforces the precondition gate, splits multi-step features into numbered tickets (`to-spec` → `to-tickets` → `implement-spec`), and runs `no-comments` + tests before reporting done.
 
-## Standalone Dependency Check
+## Verification Scripts
 
 ```bash
 bash skills/setup-dev-workflow/scripts/check-deps.sh
+bash skills/setup-dev-workflow/scripts/test-check-deps.sh
 ```

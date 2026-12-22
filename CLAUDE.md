@@ -4,8 +4,8 @@ Personal skills repository (`neirud926-prog/agent-skills`, private) packaged in 
 
 ## Structure
 
-- `skills/setup-dev-workflow/` — user-invoked **Setup Skill** (`scripts/check-deps.sh`, `scripts/test-check-deps.sh`, `references/workflow-rules-snippet.md`, `references/dependency-sources.md`).
-- `skills/dev-workflow/` — model-invoked **Workflow Skill**.
+- `skills/setup-dev-workflow/` — narrowly model-invoked **Setup Skill** (`scripts/check-deps.sh`, `scripts/test-check-deps.sh`, `references/workflow-rules-snippet.md`, `references/dependency-sources.md`).
+- `skills/dev-workflow/` — model-invoked **Workflow Skill** with setup precondition gate and ticketed implementation flow.
 - `GLOSSARY.md` and `docs/adr/` — domain vocabulary and architecture decisions for this repository.
 
 ## Conventions

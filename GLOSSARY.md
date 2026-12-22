@@ -5,11 +5,11 @@ Personal collection of reusable agent skills and setup automation for consistent
 ## Language
 
 **Setup Skill**:
-A user-invoked skill (`setup-dev-workflow`) run once per repository to check **External Dependencies**, merge **Standing Rules**, and initialize project workflow docs.
+A narrowly model-invoked skill (`setup-dev-workflow`) triggered by `"install my skill"`, `"setup my workflow"`, `/setup-dev-workflow`, or the **Workflow Skill** precondition gate to check **External Dependencies**, merge **Standing Rules**, auto-run `setup-matt-pocock-skills`, and configure optional UI checks.
 _Avoid_: Init script, bootstrap wizard, project installer
 
 **Workflow Skill**:
-A model-invoked orchestrator skill (`dev-workflow`) that sequences planning, root-cause diagnosis, conditional UI craft, and the **Quality Gate** during active development.
+A model-invoked orchestrator skill (`dev-workflow`) that enforces the setup precondition gate and sequences planning, ticketed implementation, root-cause diagnosis, conditional UI craft, and the **Quality Gate**.
 _Avoid_: Meta-skill, master prompt, dev playbook
 
 **Standing Rules**:
